@@ -21,6 +21,8 @@ var _result_box: PanelContainer
 
 func _ready() -> void:
 	visible = false
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#1d0919"), Color("#7d3666"), 2, 12))
 	_build_ui()
 	GameState.gacha_opened.connect(open_gacha)

@@ -943,7 +943,7 @@ func shoot(t: Dictionary, e: Dictionary, rep: bool = false, rf: bool = false) ->
 		var o = nd["o"]
 		var p: int = int(nd["p"])
 		var dis := float(t_dis.get(i, 0.0)) > 0.0
-		var ok := (o != null) and (not dis) and (p < 0 or ft[p])
+		var ok: bool = (o != null) and (not dis) and (p < 0 or bool(ft[p]))
 		oks.append(ok)
 		var f := false
 		if ok:

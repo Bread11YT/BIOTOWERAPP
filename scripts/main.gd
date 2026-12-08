@@ -141,18 +141,22 @@ func _build_ui() -> void:
 	_snd_btn.pressed.connect(func(): SoundFX.toggle(); _refresh_sound())
 	bar.add_child(_snd_btn)
 
-	# Battlefield Wrapper (maintaining 16:9 cleanly inside center)
+	# Battlefield Wrapper (stays fixed size — overlays float on top without shrinking it!)
 	var bf_frame := PanelContainer.new()
 	bf_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	bf_frame.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#1a0710"), Color("#783052"), 2, 12))
 	vbox.add_child(bf_frame)
 
+	var bf_layer := Control.new()
+	bf_layer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bf_layer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	bf_frame.add_child(bf_layer)
+
 	var aspect := AspectRatioContainer.new()
 	aspect.ratio = 16.0 / 9.0
 	aspect.stretch_mode = AspectRatioContainer.STRETCH_FIT
-	aspect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	aspect.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	bf_frame.add_child(aspect)
+	aspect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bf_layer.add_child(aspect)
 
 	_battlefield = BattlefieldCanvasScript.new()
 	_battlefield.tower_or_field_clicked.connect(func(pos: Vector2): GameState.try_place_or_select(pos))
@@ -166,7 +170,7 @@ func _build_ui() -> void:
 	cz.offset_right = -10
 	cz.offset_bottom = -10
 	cz.add_theme_constant_override("separation", 6)
-	_battlefield.add_child(cz)
+	bf_layer.add_child(cz)
 	for pair in [["＋", 1.4], ["−", 1.0 / 1.4]]:
 		var zb := Button.new()
 		zb.text = pair[0]
@@ -176,19 +180,31 @@ func _build_ui() -> void:
 		zb.pressed.connect(func(): _battlefield.zoom_at(fac))
 		cz.add_child(zb)
 
-	# Gacha Panel
-	_gacha_panel = GachaPanelScript.new()
-	vbox.add_child(_gacha_panel)
-
-	# Perk Bar
+	# Floating Perk Bar (at top-left inside battlefield, never shrinks battlefield!)
 	_perk_bar = HFlowContainer.new()
+	_perk_bar.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_perk_bar.offset_left = 10
+	_perk_bar.offset_top = 8
+	_perk_bar.offset_right = 560
+	_perk_bar.offset_bottom = 72
+	_perk_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_perk_bar.add_theme_constant_override("h_separation", 6)
 	_perk_bar.add_theme_constant_override("v_separation", 4)
 	_perk_bar.visible = false
-	vbox.add_child(_perk_bar)
+	bf_layer.add_child(_perk_bar)
 
-	# Bottom Info Bar
+	# Floating Gacha Panel (anchored bottom-center over battlefield, never resizes battlefield!)
+	_gacha_panel = GachaPanelScript.new()
+	_gacha_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_gacha_panel.offset_left = -380
+	_gacha_panel.offset_right = 380
+	_gacha_panel.offset_top = -236
+	_gacha_panel.offset_bottom = -10
+	bf_layer.add_child(_gacha_panel)
+
+	# Bottom Info Bar (fixed height)
 	var info_panel := PanelContainer.new()
+	info_panel.custom_minimum_size = Vector2(0, 38)
 	info_panel.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#1f0a17"), Color("#632844"), 1, 10))
 	vbox.add_child(info_panel)
 	var info_h := HBoxContainer.new()
@@ -218,7 +234,6 @@ func _process(_delta: float) -> void:
 	if _info_dot != null:
 		_info_dot.modulate.a = 0.45 + 0.55 * absf(sin(T * 2.2))
 
-	# Dynamic Adrenaline button state & low-lives pulse
 	var req := GameState.adr_req()
 	var free := GameState.adk >= req
 	var cost := GameState.adr_cost()
@@ -318,6 +333,7 @@ func _refresh_hud() -> void:
 			any_p = true
 			var pill := UITheme.create_pill_label("%s %s%s" % [str(p["i"]), str(p["n"]), (" ×%d" % cnt) if cnt > 1 else ""], Color("#2b0f3a"), Color("#8a4dbf"), Color("#f3d8ff"))
 			pill.tooltip_text = str(p["d"])
+			pill.mouse_filter = Control.MOUSE_FILTER_PASS
 			pill.add_theme_font_size_override("font_size", 12)
 			_perk_bar.add_child(pill)
 	_perk_bar.visible = any_p

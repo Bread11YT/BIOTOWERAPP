@@ -524,7 +524,7 @@ func _draw() -> void:
 		var al := minf(1.0, float(a["t"]) * 2.2)
 		var col: Color = a["col"]
 		col.a = al
-		var fsz := 14 if a.get("big", false) else 10
+		var fsz: int = 14 if bool(a.get("big", false)) else 10
 		var pos := Vector2(float(a["x"]), float(a["y"]))
 		var s := str(a["s"])
 		draw_string(_font, pos + Vector2(-float(s.length()) * float(fsz) * 0.25 + 1.0, 1.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, Color(0.09, 0.02, 0.05, al))

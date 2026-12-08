@@ -1,6 +1,1 @@
-res://scripts/battlefield_canvas.gd
-res://scripts/brain_editor_overlay.gd
 res://scripts/brain_graph_canvas.gd
-res://scripts/modals.gd
-res://scripts/autoload/game_state.gd
-res://scripts/autoload/game_data.gd
